@@ -1,0 +1,30 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Tracker</title>
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark py-3 mb-4">
+    <div class="container d-flex justify-content-between align-items-center" style="max-width: 1020px;">
+        <a class="navbar-brand fw-bold" href="{% url 'index' %}">FinanceTracker</a>
+        {% if request.user.is_authenticated %}
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-light small">Hi, <strong>{{ request.user.username }}</strong></span>
+            <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-danger">Logout</a>
+        </div>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="container mb-5" style="max-width: 1020px;">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>
