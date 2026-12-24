@@ -1,3 +1,5 @@
+import csv
+from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Sum
 from django.contrib.auth import authenticate, login, logout
@@ -36,14 +38,17 @@ def index(request):
 
         return redirect('index')
 
-    expenses = Expense.objects.filter(user=request.user).order_by('-date')
+    all_expenses = Expense.objects.filter(user=request.user).order_by('-date')
+    expenses = all_expenses
     incomes = Income.objects.filter(user=request.user).order_by('-date')
 
     selected_category = request.GET.get('category', '')
     if selected_category:
         expenses = expenses.filter(category=selected_category)
 
-    total_expense = Expense.objects.filter(user=request.user).aggregate(Sum('amount'))['amount__sum'] or 0
+    category_summary = all_expenses.values('category').annotate(total=Sum('amount')).order_by('-total')
+
+    total_expense = all_expenses.aggregate(Sum('amount'))['amount__sum'] or 0
     total_income = incomes.aggregate(Sum('amount'))['amount__sum'] or 0
     balance = total_income - total_expense
 
@@ -53,6 +58,7 @@ def index(request):
 
     context = {
         'expenses': expenses,
+        'category_summary': category_summary,
         'total_expense': total_expense,
         'total_income': total_income,
         'balance': balance,
@@ -63,10 +69,38 @@ def index(request):
     return render(request, 'tracker/index.html', context)
 
 @login_required(login_url='login')
+def edit_expense(request, pk):
+    expense = get_object_or_404(Expense, id=pk, user=request.user)
+    if request.method == 'POST':
+        expense.title = request.POST.get('title')
+        expense.amount = request.POST.get('amount')
+        expense.category = request.POST.get('category')
+        expense.payment_method = request.POST.get('payment_method')
+        expense.date = request.POST.get('date')
+        expense.notes = request.POST.get('notes')
+        expense.save()
+        return redirect('index')
+    return render(request, 'tracker/edit_expense.html', {'expense': expense})
+
+@login_required(login_url='login')
 def delete_expense(request, pk):
     expense = get_object_or_404(Expense, id=pk, user=request.user)
     expense.delete()
     return redirect('index')
+
+@login_required(login_url='login')
+def export_csv(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="expenses.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(['Date', 'Title', 'Category', 'Payment Method', 'Amount', 'Notes'])
+
+    expenses = Expense.objects.filter(user=request.user).order_by('-date')
+    for exp in expenses:
+        writer.writerow([exp.date, exp.title, exp.category, exp.payment_method, exp.amount, exp.notes or ''])
+
+    return response
 
 def register_user(request):
     if request.user.is_authenticated:

@@ -23,6 +23,7 @@ class Expense(models.Model):
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='Other')
     payment_method = models.CharField(max_length=20, choices=PAYMENT_CHOICES, default='Cash')
+    notes = models.TextField(blank=True, null=True)
     date = models.DateField()
 
     def __str__(self):

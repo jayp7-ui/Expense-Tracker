@@ -1,0 +1,55 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Edit Expense</h5>
+                <form method="POST" class="row g-3">
+                    {% csrf_token %}
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted">Expense Title</label>
+                        <input type="text" name="title" value="{{ expense.title }}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted">Amount (Rs.)</label>
+                        <input type="number" step="0.01" name="amount" value="{{ expense.amount }}" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="Food" {% if expense.category == 'Food' %}selected{% endif %}>Food & Tea</option>
+                            <option value="Transport" {% if expense.category == 'Transport' %}selected{% endif %}>Transport / Pathao</option>
+                            <option value="College" {% if expense.category == 'College' %}selected{% endif %}>College & Books</option>
+                            <option value="Bills" {% if expense.category == 'Bills' %}selected{% endif %}>Recharge & Bills</option>
+                            <option value="Other" {% if expense.category == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted">Payment Method</label>
+                        <select name="payment_method" class="form-select">
+                            <option value="Cash" {% if expense.payment_method == 'Cash' %}selected{% endif %}>Cash</option>
+                            <option value="eSewa" {% if expense.payment_method == 'eSewa' %}selected{% endif %}>eSewa</option>
+                            <option value="Khalti" {% if expense.payment_method == 'Khalti' %}selected{% endif %}>Khalti</option>
+                            <option value="Bank" {% if expense.payment_method == 'Bank' %}selected{% endif %}>Mobile Banking</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted">Date</label>
+                        <input type="date" name="date" value="{{ expense.date|date:'Y-m-d' }}" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small text-muted">Notes</label>
+                        <input type="text" name="notes" value="{{ expense.notes|default:'' }}" class="form-control">
+                    </div>
+                    <div class="col-12 d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-dark px-4">Update Expense</button>
+                        <a href="{% url 'index' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
