@@ -84,8 +84,9 @@ def edit_expense(request, pk):
 
 @login_required(login_url='login')
 def delete_expense(request, pk):
-    expense = get_object_or_404(Expense, id=pk, user=request.user)
-    expense.delete()
+    if request.method == 'POST':
+        expense = get_object_or_404(Expense, id=pk, user=request.user)
+        expense.delete()
     return redirect('index')
 
 @login_required(login_url='login')
